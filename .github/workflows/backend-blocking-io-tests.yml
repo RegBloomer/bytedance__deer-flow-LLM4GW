@@ -21,26 +21,29 @@ permissions:
 
 jobs:
   backend-blocking-io:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Blocking-IO Focused Regression
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "latest"
 
-      - name: Install backend dependencies
+      - name: Install backend and development dependencies
         working-directory: backend
-        run: uv sync --group dev
+        run: |
+          uv sync --dev
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
 
-      - name: Run blocking IO regression tests
+      - name: Run focused blocking-IO tests
         working-directory: backend
         run: make test-blocking-io
